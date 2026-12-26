@@ -126,3 +126,29 @@ def test_grammar_check_existing_mode(client,monkeypatch):
         assert response.status_code ==200
         assert data["original_content"] =="I has a apple"
         assert data["corrected_content"] == "I have an apple"
+
+
+
+
+def test_convert_markdown_to_html(client):
+
+    with app.app_context():
+        note = Note(
+            title = "Test Note",
+            content = "# Hello World\n\nThis is **bold** text"
+        )
+
+        db.session.add(note)
+        db.session.commit()
+
+
+        note_id = note.id
+
+    response = client.get(f"/notes/{note_id}/html")
+    html_content = response.get_data(as_text= True)
+
+    assert response.status_code == 200
+    assert response.content_type == "text/html; charset=utf-8"
+
+    assert "<h1>Hello World</h1>" in html_content
+    assert "<strong>bold</strong>" in html_content
